@@ -5,7 +5,7 @@
   "description": "計算你到底開了多少個網頁",
   "action": {
     "default_popup": "popup.html",
-    "default_icon": "./doru.png"
+    "default_icon": "./icon.png"
   },
   "permissions": [
     "tabs", 
