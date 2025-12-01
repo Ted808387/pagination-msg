@@ -4,244 +4,121 @@
     <meta charset="UTF-8">
     <style>
       /* --- 全局設定 --- */
-      body { 
-        padding: 0; 
-        margin: 0; 
-        background: transparent; 
-        font-family: 'Helvetica Neue', Arial, sans-serif; 
-      }
+      body { padding: 0; margin: 0; background: transparent; font-family: 'Helvetica Neue', Arial, sans-serif; }
+      .main-viewport { width: 400px; background-color: #F2F4F6; color: #5B6B79; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: 2px; display: flex; flex-direction: column; max-height: 600px; position: relative; }
       
-      .main-viewport {
-        width: 400px;
-        background-color: #F2F4F6; 
-        color: #5B6B79;
-        border-radius: 16px; 
-        overflow: hidden; 
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        margin: 2px; 
-        display: flex;
-        flex-direction: column;
-        max-height: 600px; 
-        position: relative; /* 為了讓 Toast 定位 */
-      }
-      
-      /* --- Header 改版：加入Flex排版 --- */
-      .header { 
-        background: #7A8B99; 
-        color: #fff; 
-        padding: 20px 20px 15px 20px;
-        flex-shrink: 0; 
-      }
-
-      .header-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 5px;
-      }
-
+      /* Header */
+      .header { background: #7A8B99; color: #fff; padding: 20px 20px 15px 20px; flex-shrink: 0; }
+      .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
       .header h2 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: 1px; }
       .header span { font-size: 13px; opacity: 0.85; display: block; }
+      .header-actions { display: flex; gap: 8px; }
 
-      /* --- 新增：掃把按鈕 (清理重複) --- */
-      .clean-btn {
-        background: rgba(255,255,255,0.2);
-        border: none;
-        cursor: pointer;
-        padding: 8px;
-        border-radius: 8px;
-        color: white;
-        transition: 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .clean-btn:hover {
-        background: rgba(255,255,255,0.35);
-        transform: scale(1.05);
-      }
-      .clean-btn svg { width: 18px; height: 18px; fill: currentColor; }
+      /* Icons */
+      .icon-btn { background: rgba(255,255,255,0.2); border: none; cursor: pointer; padding: 8px; border-radius: 8px; color: white; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+      .icon-btn:hover { background: rgba(255,255,255,0.35); transform: scale(1.05); }
+      .icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-      /* --- 搜尋框 --- */
-      .search-wrapper {
-        position: relative;
-        margin-top: 15px;
-      }
-      
-      .search-input {
-        width: 100%;
-        padding: 10px 15px 10px 35px;
-        border-radius: 8px;
-        border: none;
-        background: rgba(255, 255, 255, 0.2);
-        color: white;
-        font-size: 14px;
-        outline: none;
-        transition: 0.3s;
-        box-sizing: border-box;
-      }
-      
+      /* Search */
+      .search-wrapper { position: relative; margin-top: 15px; }
+      .search-input { width: 100%; padding: 10px 15px 10px 35px; border-radius: 8px; border: none; background: rgba(255, 255, 255, 0.2); color: white; font-size: 14px; outline: none; transition: 0.3s; box-sizing: border-box; }
       .search-input::placeholder { color: rgba(255, 255, 255, 0.6); }
       .search-input:focus { background: rgba(255, 255, 255, 0.3); }
+      .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: rgba(255, 255, 255, 0.6); pointer-events: none; }
 
-      .search-icon {
-        position: absolute;
-        left: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 16px;
-        height: 16px;
-        fill: rgba(255, 255, 255, 0.6);
-        pointer-events: none;
-      }
+      /* Container */
+      #accordion-container { padding: 15px; overflow-y: auto; flex-grow: 1; }
 
-      #accordion-container { 
-        padding: 15px; 
-        overflow-y: auto; 
-        flex-grow: 1;
-      }
-
-      /* --- 分類按鈕與列表 --- */
-      .accordion-btn {
-        background-color: #fff;
-        color: #5B6B79;
-        cursor: pointer;
-        padding: 10px 14px;
-        width: 100%;
-        text-align: left;
-        border: none;
-        border-radius: 12px;
-        margin-bottom: 10px;
-        font-weight: 600;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.03);
-        box-sizing: border-box;
-      }
-
-      .accordion-btn:hover { 
-        transform: translateY(-1px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.06);
-      }
-      
-      .accordion-btn.active { 
-        background-color: #E3E7E8; 
-        color: #4A5863;
-        border-radius: 12px 12px 0 0;
-        margin-bottom: 0;
-      }
-
+      /* Groups */
+      .accordion-btn { background-color: #fff; color: #5B6B79; cursor: pointer; padding: 10px 14px; width: 100%; text-align: left; border: none; border-radius: 12px; margin-bottom: 10px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.03); box-sizing: border-box; }
+      .accordion-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.06); }
+      .accordion-btn.active { background-color: #E3E7E8; color: #4A5863; border-radius: 12px 12px 0 0; margin-bottom: 0; }
       .btn-left { display: flex; align-items: center; overflow: hidden; flex-grow: 1; }
       .site-icon { width: 18px; height: 18px; margin-right: 12px; opacity: 0.8; }
       .btn-right { display: flex; align-items: center; }
       .count-badge { font-size: 12px; margin-right: 8px; opacity: 0.7; }
+      
+      .action-btn-group { display: flex; gap: 4px; }
+      .group-action-btn { background: transparent; border: none; cursor: pointer; padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: #B0B7BF; }
+      .group-action-btn:hover { background-color: #E3F2FD; color: #1a73e8; }
+      .group-action-btn.delete:hover { background-color: #FFEBEE; color: #D32F2F; }
+      /* ★★★ 群組按鈕：冬眠 (黃色) ★★★ */
+      .group-action-btn.hibernate:hover { background-color: #FFF9C4; color: #FBC02D; }
+      .group-action-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-      .delete-btn {
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        padding: 6px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-        color: #B0B7BF; 
-      }
-      .delete-btn:hover { background-color: #FFEBEE; color: #D32F2F; }
-      .delete-btn svg { width: 16px; height: 16px; fill: currentColor; }
+      /* Panel & Items */
+      .panel { padding: 0; background-color: transparent; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; border: none; }
+      
+      .tab-item { background: #fff; margin: 6px 4px 6px 4px; padding: 12px 15px; border-radius: 8px; font-size: 14px; color: #6D7D8B; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+      .tab-item:hover { background-color: #fff; color: #7A8B99; transform: translateX(3px); box-shadow: 0 2px 6px rgba(122, 139, 153, 0.2); }
+      
+      /* 冬眠狀態 (半透明) */
+      .tab-item.discarded { opacity: 0.6; background-color: #fcfcfc; }
+      .tab-item.discarded .site-icon { filter: grayscale(100%); }
 
-      .panel {
-        padding: 0;
-        background-color: transparent; 
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.3s ease-out;
-        border: none; 
+      .tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; flex-grow: 1; margin-right: 8px;}
+
+      /* Tab Actions */
+      .tab-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+      .tab-action-btn { background: transparent; border: none; cursor: pointer; padding: 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #B0B7BF; transition: 0.2s; min-width: 24px; min-height: 24px; }
+      .tab-action-btn:hover { background-color: #E3F2FD; color: #1a73e8; }
+      .tab-action-btn.delete:hover { background-color: #FFEBEE; color: #D32F2F; }
+      .tab-action-btn.muted { color: #D32F2F; background-color: #FFEBEE; } 
+      .tab-action-btn.audible { color: #1a73e8; }
+
+      /* ★★★ 個別按鈕：冬眠 (黃色月亮) ★★★ */
+      .tab-action-btn.hibernate:hover {
+        background-color: #FFF9C4; /* 淺黃色背景 */
+        color: #FBC02D; /* 暖黃色月亮 */
+      }
+      /* 已經冬眠 (深黃/橘色) */
+      .tab-action-btn.is-sleeping {
+        color: #F57F17; 
       }
 
-      .tab-item {
-        background: #fff;
-        margin: 6px 4px 6px 4px;
-        padding: 12px 15px;
-        border-radius: 8px;
-        font-size: 14px;
-        color: #6D7D8B;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        transition: 0.2s;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-      }
-      .tab-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-      .tab-item:hover { 
-        background-color: #fff; color: #7A8B99; transform: translateX(3px); box-shadow: 0 2px 6px rgba(122, 139, 153, 0.2); 
-      }
+      .tab-action-btn svg { width: 14px; height: 14px; fill: currentColor; }
 
       ::-webkit-scrollbar { width: 6px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #D1D6DB; border-radius: 3px; }
       ::-webkit-scrollbar-thumb:hover { background: #B0B7BF; }
 
-      /* --- 新增：Toast 通知樣式 --- */
-      #toast {
-        visibility: hidden;
-        min-width: 200px;
-        background-color: #333;
-        color: #fff;
-        text-align: center;
-        border-radius: 8px;
-        padding: 12px;
-        position: absolute;
-        z-index: 1;
-        left: 50%;
-        bottom: 30px;
-        transform: translateX(-50%);
-        font-size: 14px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-        opacity: 0;
-        transition: opacity 0.3s, bottom 0.3s;
-      }
-
-      #toast.show {
-        visibility: visible;
-        opacity: 0.95;
-        bottom: 50px; /* 浮上來的動畫 */
-      }
+      #toast { visibility: hidden; min-width: 200px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 12px; position: absolute; z-index: 1; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s, bottom 0.3s; }
+      #toast.show { visibility: visible; opacity: 0.95; bottom: 50px; }
     </style>
   </head>
   <body>
     <div class="main-viewport">
       <div class="header">
-        
         <div class="header-top">
           <div>
-            <h2>分頁整理大師</h2>
+            <h2>分頁管理工具</h2>
             <span id="total-count">讀取中...</span>
           </div>
           
-          <button id="dedupBtn" class="clean-btn" title="一鍵移除重複分頁">
-            <svg viewBox="0 0 24 24">
-              <path d="M19.36 2.72l1.42 1.42c.78.78.78 2.05 0 2.83L7 20.75V21h12v2H3v-3.75L16.53 5.55c.78-.78 2.05-.78 2.83 0zM5 21v-1.75l7.55-7.55 1.75 1.75L6.75 21H5zM16 10.6L13.4 8 8 13.4l2.6 2.6L16 10.6z"/>
-              </svg>
-          </button>
-        </div>
+          <div class="header-actions">
+            <button id="hibernateAllBtn" class="icon-btn" title="釋放所有分頁記憶體 (不含當前分頁)">
+              <svg viewBox="0 0 24 24"><path d="M9 21c7.18 0 13-5.82 13-13 0-1.73-.33-3.38-.94-4.9-.1-.27-.44-.34-.63-.13-.74.8-1.78 1.4-2.95 1.63-3.66.7-6.84-1.57-7.77-4.99-.19-.7-.95-.97-1.55-.56C4.42 1.69 2 4.96 2 8.5c0 6.9 5.6 12.5 12.5 12.5z"/></svg>
+            </button>
 
+            <button id="copyAllBtn" class="icon-btn" title="複製所有網址到剪貼簿">
+              <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            </button>
+            <button id="dedupBtn" class="icon-btn" title="一鍵移除重複分頁">
+              <svg viewBox="0 0 24 24"><path d="M19.36 2.72l1.42 1.42c.78.78.78 2.05 0 2.83L7 20.75V21h12v2H3v-3.75L16.53 5.55c.78-.78 2.05-.78 2.83 0zM5 21v-1.75l7.55-7.55 1.75 1.75L6.75 21H5zM16 10.6L13.4 8 8 13.4l2.6 2.6L16 10.6z"/></svg>
+            </button>
+          </div>
+        </div>
+        
         <div class="search-wrapper">
-          <svg class="search-icon" viewBox="0 0 24 24">
-            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-          </svg>
+          <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
           <input type="text" id="searchInput" class="search-input" placeholder="搜尋標題或網址...">
         </div>
       </div>
-
       <div id="accordion-container"></div>
-      
       <div id="toast">訊息提示</div>
     </div>
-
     <script src="popup.js"></script>
   </body>
 </html>
