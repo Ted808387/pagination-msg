@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "分頁管理工具",
+    "description": "應用程式名稱"
+  },
+  "appDesc": {
+    "message": "計算你到底開了多少個網頁",
+    "description": "應用程式描述"
+  }
+}
