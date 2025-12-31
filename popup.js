@@ -215,7 +215,7 @@ function renderAccordion(groups, forceExpand = false) {
         <span class="count-badge">(${tabsInGroup.length})</span>
         <div class="action-btn-group">
           <button class="group-action-btn hibernate hibernate-group-btn" title="${i18n.t('hibernate_group_title')}">
-            <svg viewBox="0 0 24 24"><path d="M9 21c7.18 0 13-5.82 13-13 0-1.73-.33-3.38-.94-4.9-.1-.27-.44-.34-.63-.13-.74.8-1.78 1.4-2.95 1.63-3.66.7-6.84-1.57-7.77-4.99-.19-.7-.95-.97-1.55-.56C4.42 1.69 2 4.96 2 8.5c0 6.9 5.6 12.5 12.5 12.5z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M22 11h-4.17l3.24-3.24-1.41-1.41L15 11h-2V9l4.66-4.66-1.41-1.41L13 7.83V3h-2v4.83L7.76 3.17 6.34 4.59 11 9.24V11H9L4.34 6.34 2.93 7.76 7.59 12.41H3v2h4.59l-4.66 4.66 1.41 1.41L9 15.83V21h2v-4.83l4.66 4.66 1.41-1.41L13 14.76V13h2l4.66 4.66 1.41-1.41L16.41 13H21v-2z"/></svg>
           </button>
           
           <button class="group-action-btn copy-group-btn" title="${i18n.t('copy_group_title')}">
@@ -267,7 +267,7 @@ function renderAccordion(groups, forceExpand = false) {
           const sleepTitle = isDiscarded ? i18n.t('tab_sleeping_title') : i18n.t('hibernate_tab_title');
           hibernateBtnHtml = `
             <button class="${sleepClass} single-hibernate-btn" title="${sleepTitle}" data-tab-id="${tab.id}" ${isDiscarded ? 'disabled' : ''}>
-              <svg viewBox="0 0 24 24"><path d="M9 21c7.18 0 13-5.82 13-13 0-1.73-.33-3.38-.94-4.9-.1-.27-.44-.34-.63-.13-.74.8-1.78 1.4-2.95 1.63-3.66.7-6.84-1.57-7.77-4.99-.19-.7-.95-.97-1.55-.56C4.42 1.69 2 4.96 2 8.5c0 6.9 5.6 12.5 12.5 12.5z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M22 11h-4.17l3.24-3.24-1.41-1.41L15 11h-2V9l4.66-4.66-1.41-1.41L13 7.83V3h-2v4.83L7.76 3.17 6.34 4.59 11 9.24V11H9L4.34 6.34 2.93 7.76 7.59 12.41H3v2h4.59l-4.66 4.66 1.41 1.41L9 15.83V21h2v-4.83l4.66 4.66 1.41-1.41L13 14.76V13h2l4.66 4.66 1.41-1.41L16.41 13H21v-2z"/></svg>
             </button>
           `;
       }
