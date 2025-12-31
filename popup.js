@@ -2,6 +2,7 @@ let allTabs = [];
 let currentRenderedTabs = []; 
 
 document.addEventListener('DOMContentLoaded', () => {
+  i18n.init(); // Initialize i18n
   refreshTabs();
 
   const searchInput = document.getElementById('searchInput');
@@ -40,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabsToSleep = allTabs.filter(tab => !tab.active && !tab.discarded);
     
     if (tabsToSleep.length === 0) {
-      showToast("😴 所有分頁都已經睡著了");
+      showToast(i18n.t('toast_all_sleeping'));
       return;
     }
 
@@ -64,35 +65,35 @@ function batchHibernateTabs(tabsToSleep) {
 
   Promise.all(promises).then(() => {
     refreshTabs();
-    showToast(`🌙 已讓 ${tabsToSleep.length} 個分頁進入冬眠`);
+    showToast(i18n.t('toast_hibernate_count', { n: tabsToSleep.length }));
   });
 }
 
 function copyTabsToClipboard(tabsToCopy) {
   if (!tabsToCopy || tabsToCopy.length === 0) {
-    showToast("⚠️ 沒有可複製的分頁");
+    showToast(i18n.t('toast_no_tabs_to_copy'));
     return;
   }
   const textToCopy = tabsToCopy.map(tab => {
-    const title = tab.title || "無標題";
+    const title = tab.title || i18n.t('no_title');
     const url = tab.url || "";
     return `${title}\n${url}`;
   }).join('\n\n');
 
   navigator.clipboard.writeText(textToCopy).then(() => {
-    showToast(`📋 已複製 ${tabsToCopy.length} 個連結`);
+    showToast(i18n.t('toast_copy_count', { n: tabsToCopy.length }));
   }).catch(err => {
     console.error('複製失敗:', err);
-    showToast("❌ 複製失敗");
+    showToast(i18n.t('toast_copy_fail'));
   });
 }
 
 function copySingleTab(tab) {
-  const title = tab.title || "無標題";
+  const title = tab.title || i18n.t('no_title');
   const url = tab.url || "";
   const text = `${title}\n${url}`;
   navigator.clipboard.writeText(text).then(() => {
-    showToast("📋 連結已複製");
+    showToast(i18n.t('toast_copy_single'));
   });
 }
 
@@ -111,10 +112,10 @@ function removeDuplicateTabs() {
     if (tabsToRemove.length > 0) {
       chrome.tabs.remove(tabsToRemove, () => {
         refreshTabs(); 
-        showToast(`🧹 咻！清理了 ${tabsToRemove.length} 個重複分頁`);
+        showToast(i18n.t('toast_dedup_count', { n: tabsToRemove.length }));
       });
     } else {
-      showToast("✨ 很乾淨！沒有重複分頁");
+      showToast(i18n.t('toast_dedup_clean'));
     }
   });
 }
@@ -155,20 +156,20 @@ function refreshTabs() {
 
 function updateCount(count) {
   const countElement = document.getElementById('total-count');
-  if (countElement) { countElement.innerText = `目前共 ${count} 個分頁`; }
+  if (countElement) { countElement.innerText = i18n.t('total_tabs_count', { n: count }); }
 }
 
 function groupTabsByDomain(tabs) {
   const groups = {};
   tabs.forEach(tab => {
     const tabUrl = tab.url || "";
-    let domain = "其他";
+    let domain = i18n.t('domain_other');
     if (tabUrl.startsWith("http")) {
       try {
         const urlObj = new URL(tabUrl);
         domain = urlObj.hostname.replace('www.', '');
-      } catch (e) { domain = "無效網址"; }
-    } else if (tabUrl.startsWith("chrome://")) { domain = "系統頁面"; }
+      } catch (e) { domain = i18n.t('domain_invalid'); }
+    } else if (tabUrl.startsWith("chrome://")) { domain = i18n.t('domain_system'); }
     if (!groups[domain]) { groups[domain] = []; }
     groups[domain].push(tab);
   });
@@ -181,7 +182,7 @@ function renderAccordion(groups, forceExpand = false) {
   container.innerHTML = ''; 
   
   if (Object.keys(groups).length === 0) {
-    container.innerHTML = `<div style="text-align:center; padding:20px; color:#999;">找不到相關分頁 🐢</div>`;
+    container.innerHTML = `<div style="text-align:center; padding:20px; color:#999;">${i18n.t('no_tabs_found')}</div>`;
     return;
   }
 
@@ -196,7 +197,7 @@ function renderAccordion(groups, forceExpand = false) {
     if (!tabsInGroup) return;
 
     let iconSrc = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
-    if (domain === "系統頁面" || domain === "其他") {
+    if (domain === i18n.t('domain_system') || domain === i18n.t('domain_other')) {
       iconSrc = `https://www.google.com/s2/favicons?domain=example.com`; 
     }
 
@@ -213,15 +214,15 @@ function renderAccordion(groups, forceExpand = false) {
       <div class="btn-right">
         <span class="count-badge">(${tabsInGroup.length})</span>
         <div class="action-btn-group">
-          <button class="group-action-btn hibernate hibernate-group-btn" title="釋放此群組記憶體 (冬眠)">
+          <button class="group-action-btn hibernate hibernate-group-btn" title="${i18n.t('hibernate_group_title')}">
             <svg viewBox="0 0 24 24"><path d="M9 21c7.18 0 13-5.82 13-13 0-1.73-.33-3.38-.94-4.9-.1-.27-.44-.34-.63-.13-.74.8-1.78 1.4-2.95 1.63-3.66.7-6.84-1.57-7.77-4.99-.19-.7-.95-.97-1.55-.56C4.42 1.69 2 4.96 2 8.5c0 6.9 5.6 12.5 12.5 12.5z"/></svg>
           </button>
           
-          <button class="group-action-btn copy-group-btn" title="複製此群組連結">
+          <button class="group-action-btn copy-group-btn" title="${i18n.t('copy_group_title')}">
             <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
           </button>
           
-          <button class="group-action-btn delete delete-btn" title="關閉此群組所有分頁">
+          <button class="group-action-btn delete delete-btn" title="${i18n.t('delete_group_title')}">
             <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
           </button>
         </div>
@@ -241,7 +242,7 @@ function renderAccordion(groups, forceExpand = false) {
         item.classList.add('discarded'); 
       }
 
-      let titleText = tab.title || "無標題"; 
+      let titleText = tab.title || i18n.t('no_title'); 
       titleText = String(titleText);
       if (titleText.length > 25) { 
         titleText = titleText.substring(0, 25) + '...';
@@ -253,7 +254,7 @@ function renderAccordion(groups, forceExpand = false) {
 
       if (isAudible || isMuted) {
         const btnClass = isMuted ? 'tab-action-btn muted' : 'tab-action-btn audible';
-        const btnTitle = isMuted ? '解除靜音' : '將此分頁靜音';
+        const btnTitle = isMuted ? i18n.t('unmute_title') : i18n.t('mute_title');
         const iconPath = isMuted 
           ? 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z'
           : 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
@@ -263,7 +264,7 @@ function renderAccordion(groups, forceExpand = false) {
       let hibernateBtnHtml = '';
       if (!tab.active) {
           const sleepClass = isDiscarded ? 'tab-action-btn is-sleeping' : 'tab-action-btn hibernate';
-          const sleepTitle = isDiscarded ? '此分頁已冬眠 (省電中)' : '釋放此分頁記憶體 (冬眠)';
+          const sleepTitle = isDiscarded ? i18n.t('tab_sleeping_title') : i18n.t('hibernate_tab_title');
           hibernateBtnHtml = `
             <button class="${sleepClass} single-hibernate-btn" title="${sleepTitle}" data-tab-id="${tab.id}" ${isDiscarded ? 'disabled' : ''}>
               <svg viewBox="0 0 24 24"><path d="M9 21c7.18 0 13-5.82 13-13 0-1.73-.33-3.38-.94-4.9-.1-.27-.44-.34-.63-.13-.74.8-1.78 1.4-2.95 1.63-3.66.7-6.84-1.57-7.77-4.99-.19-.7-.95-.97-1.55-.56C4.42 1.69 2 4.96 2 8.5c0 6.9 5.6 12.5 12.5 12.5z"/></svg>
@@ -274,12 +275,12 @@ function renderAccordion(groups, forceExpand = false) {
       item.innerHTML = `
         <span class="tab-text" title="${tab.title}">${titleText}</span>
         <div class="tab-actions">
-          <button class="tab-action-btn single-copy-btn" title="複製連結">
+          <button class="tab-action-btn single-copy-btn" title="${i18n.t('copy_tab_title')}">
             <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
           </button>
           ${hibernateBtnHtml}
           ${muteBtnHtml}
-          <button class="tab-action-btn delete single-delete-btn" title="關閉此分頁">
+          <button class="tab-action-btn delete single-delete-btn" title="${i18n.t('delete_tab_title')}">
             <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
           </button>
         </div>
@@ -306,7 +307,7 @@ function renderAccordion(groups, forceExpand = false) {
           chrome.tabs.discard(tab.id, () => {
              if (!chrome.runtime.lastError) {
                refreshTabs();
-               showToast("🌙 噓... 分頁去睡覺了");
+               showToast(i18n.t('toast_tab_sleeping'));
              }
           });
         });
@@ -320,7 +321,7 @@ function renderAccordion(groups, forceExpand = false) {
           const isMuted = muteBtn.getAttribute('data-muted') === 'true';
           chrome.tabs.update(tabId, { muted: !isMuted }, () => {
             refreshTabs();
-            showToast(isMuted ? "🔊 已解除靜音" : "🔇 已靜音");
+            showToast(isMuted ? i18n.t('toast_unmuted') : i18n.t('toast_muted'));
           });
         });
       }
@@ -360,7 +361,7 @@ function renderAccordion(groups, forceExpand = false) {
       e.stopPropagation();
       const tabsToSleep = tabsInGroup.filter(tab => !tab.active && !tab.discarded);
       if (tabsToSleep.length === 0) {
-        showToast("😴 這個群組已經都在睡覺了");
+        showToast(i18n.t('toast_group_sleeping'));
         return;
       }
       batchHibernateTabs(tabsToSleep);
