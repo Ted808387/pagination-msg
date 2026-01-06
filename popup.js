@@ -215,7 +215,7 @@ function renderAccordion(groups, forceExpand = false) {
         <span class="count-badge">(${tabsInGroup.length})</span>
         <div class="action-btn-group">
           <button class="group-action-btn hibernate hibernate-group-btn" title="${i18n.t('hibernate_group_title')}">
-            <svg viewBox="0 0 24 24"><path d="M22 11h-4.17l3.24-3.24-1.41-1.41L15 11h-2V9l4.66-4.66-1.41-1.41L13 7.83V3h-2v4.83L7.76 3.17 6.34 4.59 11 9.24V11H9L4.34 6.34 2.93 7.76 7.59 12.41H3v2h4.59l-4.66 4.66 1.41 1.41L9 15.83V21h2v-4.83l4.66 4.66 1.41-1.41L13 14.76V13h2l4.66 4.66 1.41-1.41L16.41 13H21v-2z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
           </button>
           
           <button class="group-action-btn copy-group-btn" title="${i18n.t('copy_group_title')}">
@@ -267,7 +267,7 @@ function renderAccordion(groups, forceExpand = false) {
           const sleepTitle = isDiscarded ? i18n.t('tab_sleeping_title') : i18n.t('hibernate_tab_title');
           hibernateBtnHtml = `
             <button class="${sleepClass} single-hibernate-btn" title="${sleepTitle}" data-tab-id="${tab.id}" ${isDiscarded ? 'disabled' : ''}>
-              <svg viewBox="0 0 24 24"><path d="M22 11h-4.17l3.24-3.24-1.41-1.41L15 11h-2V9l4.66-4.66-1.41-1.41L13 7.83V3h-2v4.83L7.76 3.17 6.34 4.59 11 9.24V11H9L4.34 6.34 2.93 7.76 7.59 12.41H3v2h4.59l-4.66 4.66 1.41 1.41L9 15.83V21h2v-4.83l4.66 4.66 1.41-1.41L13 14.76V13h2l4.66 4.66 1.41-1.41L16.41 13H21v-2z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
             </button>
           `;
       }
